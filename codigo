@@ -1,0 +1,62 @@
+const byte pinoBotao = 7;
+const byte pinosLeds[4] = {8, 9, 10, 11};
+
+const unsigned long tempoDebounce = 50;
+
+byte valor = 0;
+
+bool leituraAnterior = HIGH;
+bool estadoEstavel = HIGH;
+unsigned long instanteMudanca = 0;
+
+void atualizarLeds()
+{
+  for (byte i = 0; i < 4; i++)
+  {
+    digitalWrite(pinosLeds[i], bitRead(valor, i));
+  }
+}
+
+void setup()
+{
+  pinMode(pinoBotao, INPUT_PULLUP);
+
+  for (byte i = 0; i < 4; i++)
+  {
+    pinMode(pinosLeds[i], OUTPUT);
+  }
+
+  atualizarLeds();
+}
+
+void loop()
+{
+  bool leitura = digitalRead(pinoBotao);
+
+  if (leitura != leituraAnterior)
+  {
+    leituraAnterior = leitura;
+    instanteMudanca = millis();
+  }
+
+  if (millis() - instanteMudanca > tempoDebounce)
+  {
+    if (leitura != estadoEstavel)
+    {
+      estadoEstavel = leitura;
+
+      // Com INPUT_PULLUP, o botão pressionado corresponde a LOW
+      if (estadoEstavel == LOW)
+      {
+        valor++;
+
+        if (valor > 15)
+        {
+          valor = 0;
+        }
+
+        atualizarLeds();
+      }
+    }
+  }
+}
